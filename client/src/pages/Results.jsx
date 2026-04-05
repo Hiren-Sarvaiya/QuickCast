@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import Navbar from "../components/Navbar";
 import { authHeaders, endpoints, readJson } from "../utils/api";
 
 export default function Results() {
@@ -45,25 +44,37 @@ export default function Results() {
   };
 
   return (
-    <div className='min-h-screen bg-slate-100'>
-      <Navbar />
-      <div className='mx-auto mt-8 w-full max-w-3xl rounded bg-white p-6 shadow'>
+    <div className='page-wrap page-wrap-center'>
+      <div className='surface-card mx-auto w-full max-w-4xl p-6'>
         {error && <p className='mb-3 text-red-600'>{error}</p>}
         {data && data.visible === false && (
-          <p className='rounded bg-amber-100 p-3'>
-            Results not revealed yet by the creator.
-          </p>
+          <div className='rounded bg-amber-100 p-3'>
+            <p>Results not revealed yet by the creator.</p>
+            <p className='mt-1 text-sm text-amber-900'>
+              Created by{" "}
+              <span className='font-semibold'>{data.creator || "Unknown"}</span>
+            </p>
+          </div>
         )}
         {data && data.visible && (
           <>
             <h1 className='mb-4 text-2xl font-black'>{data.question}</h1>
+            <p className='mb-4 text-sm text-slate-600'>
+              Created by{" "}
+              <span className='font-semibold text-slate-900'>
+                {data.creator || "Unknown"}
+              </span>
+            </p>
             <div className='space-y-3'>
               {data.options.map((opt, i) => {
                 const pct = data.totalVotes
                   ? Math.round((opt.totalVotes / data.totalVotes) * 100)
                   : 0;
                 return (
-                  <div className='rounded border p-3' key={i}>
+                  <div
+                    className='rounded-xl border border-slate-200 bg-white/80 p-3'
+                    key={i}
+                  >
                     <p className='font-semibold'>{opt.text}</p>
                     <p className='text-sm'>
                       {opt.totalVotes} votes ({pct}%)
@@ -93,10 +104,7 @@ export default function Results() {
               Total votes: {data.totalVotes}
             </p>
             {data.isCreator && !data.resultsRevealed && (
-              <button
-                className='mt-4 rounded bg-emerald-600 px-4 py-2 text-white'
-                onClick={reveal}
-              >
+              <button className='btn-primary mt-4' onClick={reveal}>
                 Reveal Results
               </button>
             )}

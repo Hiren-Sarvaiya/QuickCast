@@ -69,6 +69,7 @@ function buildResultPayload(poll) {
   return {
     visible: true,
     question: poll.question,
+    creator: poll.creator?.username || "Unknown",
     options,
     totalVotes: poll.votes.length,
   };
@@ -349,7 +350,11 @@ router.get("/:id/results", async (req, res) => {
     }
 
     if (!creatorAccess && !poll.resultsRevealed) {
-      return res.json({ visible: false, message: "Results not revealed yet" });
+      return res.json({
+        visible: false,
+        creator: poll.creator?.username || "Unknown",
+        message: "Results not revealed yet",
+      });
     }
 
     const payload = buildResultPayload(poll);

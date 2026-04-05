@@ -45,46 +45,48 @@ export default function Register() {
   };
 
   return (
-    <div className='mx-auto mt-16 w-full max-w-md rounded bg-white p-6 shadow'>
-      <h1 className='mb-4 text-3xl font-bold'>Register</h1>
-      <form className='space-y-4' onSubmit={submit}>
-        <input
-          className='w-full rounded border p-3'
-          placeholder='Username'
-          value={form.username}
-          onChange={(e) => setForm({ ...form, username: e.target.value })}
-          required
-        />
-        <input
-          className='w-full rounded border p-3'
-          placeholder='Email'
-          type='email'
-          value={form.email}
-          onChange={(e) => setForm({ ...form, email: e.target.value })}
-          required
-        />
-        <input
-          className='w-full rounded border p-3'
-          placeholder='Password'
-          type='password'
-          value={form.password}
-          onChange={(e) => setForm({ ...form, password: e.target.value })}
-          required
-        />
-        {error && <p className='text-sm text-red-600'>{error}</p>}
-        <button
-          className='w-full rounded bg-slate-900 p-3 font-semibold text-white'
-          disabled={loading}
-        >
-          {loading ? "Creating account..." : "Register"}
-        </button>
-      </form>
-      <p className='mt-4 text-sm'>
-        Already have an account?{" "}
-        <Link className='font-semibold text-blue-700' to='/login'>
-          Login
-        </Link>
-      </p>
+    <div className='page-wrap page-wrap-center'>
+      <div className='form-shell surface-card'>
+        <h1 className='mb-1 text-3xl font-bold'>Create Account</h1>
+        <p className='mb-5 text-sm text-slate-600'>
+          Set up your account and verify using OTP.
+        </p>
+        <form className='space-y-4' onSubmit={submit}>
+          <input
+            className='field'
+            placeholder='Username'
+            value={form.username}
+            onChange={(e) => setForm({ ...form, username: e.target.value })}
+            required
+          />
+          <input
+            className='field'
+            placeholder='Email'
+            type='email'
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            required
+          />
+          <input
+            className='field'
+            placeholder='Password'
+            type='password'
+            value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })}
+            required
+          />
+          {error && <p className='text-sm text-red-600'>{error}</p>}
+          <button className='btn-primary w-full' disabled={loading}>
+            {loading ? "Creating account..." : "Register"}
+          </button>
+        </form>
+        <p className='mt-4 text-sm'>
+          Already have an account?{" "}
+          <Link className='font-semibold text-blue-700' to='/login'>
+            Login
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

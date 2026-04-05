@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import Navbar from "../components/Navbar";
 import { authHeaders, endpoints, readJson } from "../utils/api";
 
 export default function Vote() {
@@ -96,9 +95,8 @@ export default function Vote() {
   };
 
   return (
-    <div className='min-h-screen bg-slate-100'>
-      <Navbar />
-      <div className='mx-auto mt-8 w-full max-w-2xl rounded bg-white p-6 shadow'>
+    <div className='page-wrap page-wrap-center'>
+      <div className='surface-card mx-auto w-full max-w-3xl p-6'>
         {!poll && (
           <p>
             Poll context missing. Please{" "}
@@ -111,6 +109,12 @@ export default function Vote() {
         {poll && (
           <>
             <h1 className='mb-4 text-2xl font-black'>{poll.question}</h1>
+            <p className='mb-4 text-sm text-slate-600'>
+              Created by{" "}
+              <span className='font-semibold text-slate-900'>
+                {poll.creator || "Unknown"}
+              </span>
+            </p>
             {alreadyVoted ? (
               <div className='rounded bg-amber-100 p-3 text-amber-900'>
                 <p className='font-semibold'>You have voted already.</p>
@@ -155,7 +159,7 @@ export default function Vote() {
                 </label>
                 <div className='mt-4 space-y-3'>
                   <button
-                    className='rounded bg-amber-500 px-4 py-2 font-semibold text-slate-900'
+                    className='btn-soft'
                     onClick={requestVoteOtp}
                     type='button'
                     disabled={sendingOtp || submittingVote}
@@ -168,7 +172,7 @@ export default function Vote() {
                   </button>
                   {showOtpSection && (
                     <input
-                      className='w-full rounded border p-3'
+                      className='field'
                       placeholder='Enter 6-digit OTP'
                       inputMode='numeric'
                       maxLength={6}
@@ -188,7 +192,7 @@ export default function Vote() {
                       </p>
                     )}
                     <button
-                      className='mt-4 rounded bg-slate-900 px-4 py-2 font-semibold text-white disabled:opacity-60'
+                      className='btn-primary mt-4'
                       onClick={submitVote}
                       disabled={submittingVote || sendingOtp}
                     >

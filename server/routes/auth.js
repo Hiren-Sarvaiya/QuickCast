@@ -17,14 +17,6 @@ function logRouteError(routeName, err) {
   console.error(err);
 }
 
-function normalizeEmail(email) {
-  return email.toLowerCase().trim();
-}
-
-function normalizeUsername(username) {
-  return username.toLowerCase().trim();
-}
-
 function generateOtp() {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
@@ -68,8 +60,8 @@ router.post("/register", async (req, res) => {
         .json({ error: "Password must be at least 6 characters" });
     }
 
-    const normalizedEmail = normalizeEmail(email);
-    const normalizedUsername = normalizeUsername(username);
+    const normalizedEmail = email.toLowerCase().trim();
+    const normalizedUsername = username.toLowerCase().trim();
     const existing = await User.findOne({
       $or: [{ email: normalizedEmail }, { username: normalizedUsername }],
     });
@@ -140,7 +132,7 @@ router.post("/verify-registration-otp", async (req, res) => {
       return res.status(400).json({ error: "Invalid verification request" });
     }
 
-    const user = await User.findOne({ email: normalizeEmail(email) });
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
 
     if (!user) {
       return res.status(400).json({ error: "Invalid verification request" });
@@ -179,7 +171,7 @@ router.post("/login", async (req, res) => {
       return res.status(400).json({ error: "Invalid credentials" });
     }
 
-    const user = await User.findOne({ email: normalizeEmail(email) });
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
     if (!user) {
       return res.status(400).json({ error: "Invalid credentials" });
     }
@@ -230,7 +222,7 @@ router.post("/forgot-password", async (req, res) => {
       return res.status(400).json({ error: "Invalid email format" });
     }
 
-    const normalizedEmail = normalizeEmail(email);
+    const normalizedEmail = email.toLowerCase().trim();
     const user = await User.findOne({ email: normalizedEmail });
 
     if (!user) {
@@ -282,7 +274,7 @@ router.post("/reset-password", async (req, res) => {
       return res.status(400).json({ error: "Invalid reset request" });
     }
 
-    const user = await User.findOne({ email: normalizeEmail(email) });
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
 
     if (!user) {
       return res.status(400).json({ error: "Invalid reset request" });

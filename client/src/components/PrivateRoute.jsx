@@ -1,6 +1,6 @@
-import { Navigate } from 'react-router-dom';
-import { isLoggedIn } from '../utils/auth';
+import { Navigate } from "react-router-dom";
+import { isLoggedIn } from "../utils/auth";
 
 export default function PrivateRoute({ children }) {
-  return isLoggedIn() ? children : <Navigate to="/login" />;
+  return isLoggedIn() ? children : <Navigate to='/login' />;
 }

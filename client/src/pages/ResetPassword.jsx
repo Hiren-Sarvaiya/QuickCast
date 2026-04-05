@@ -1,15 +1,14 @@
-import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import Navbar from "../components/Navbar";
 import { endpoints, readJson } from "../utils/api";
 
 export default function ResetPassword() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [email, setEmail] = useState(location.state?.email || '');
-  const [otp, setOtp] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState(location.state?.email || "");
+  const [otp, setOtp] = useState("");
+  const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -58,14 +57,15 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className='min-h-screen bg-slate-100'>
-      <Navbar />
-      <div className='mx-auto mt-16 w-full max-w-md rounded bg-white p-6 shadow'>
+    <div className='page-wrap page-wrap-center'>
+      <div className='form-shell surface-card'>
         <h1 className='mb-2 text-3xl font-bold'>Set New Password</h1>
-        <p className='mb-4 text-sm text-slate-600'>Create a new password using the OTP sent to your email.</p>
+        <p className='mb-4 text-sm text-slate-600'>
+          Create a new password using the OTP sent to your email.
+        </p>
         <form className='space-y-4' onSubmit={submit}>
           <input
-            className='w-full rounded border p-3'
+            className='field'
             placeholder='Email'
             type='email'
             value={email}
@@ -73,16 +73,18 @@ export default function ResetPassword() {
             required
           />
           <input
-            className='w-full rounded border p-3'
+            className='field'
             placeholder='OTP'
             inputMode='numeric'
             maxLength={6}
             value={otp}
-            onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            onChange={(e) =>
+              setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+            }
             required
           />
           <input
-            className='w-full rounded border p-3'
+            className='field'
             placeholder='New password'
             type='password'
             value={password}
@@ -90,7 +92,7 @@ export default function ResetPassword() {
             required
           />
           <input
-            className='w-full rounded border p-3'
+            className='field'
             placeholder='Confirm new password'
             type='password'
             value={confirmPassword}
@@ -98,10 +100,7 @@ export default function ResetPassword() {
             required
           />
           {error && <p className='text-sm text-red-600'>{error}</p>}
-          <button
-            className='w-full rounded bg-slate-900 p-3 font-semibold text-white'
-            disabled={loading}
-          >
+          <button className='btn-primary w-full' disabled={loading}>
             {loading ? "Updating..." : "Update Password"}
           </button>
         </form>
