@@ -1,0 +1,52 @@
+import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { endpoints, readJson } from '../utils/api';
+import { saveToken, saveUser } from '../utils/auth';
+
+export default function Login() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [form, setForm] = useState({ email: '', password: '' });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    try {
+      const response = await fetch(`${endpoints.API_BASE}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form)
+      });
+      const data = await readJson(response);
+      saveToken(data.token);
+      saveUser(data.user);
+      navigate('/dashboard');
+    } catch (err) {
+      setError(err.message || 'Login failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto mt-16 w-full max-w-md rounded bg-white p-6 shadow">
+      <h1 className="mb-4 text-3xl font-bold">Login</h1>
+      {location.state?.message && <p className="mb-3 rounded bg-emerald-100 p-2 text-sm text-emerald-700">{location.state.message}</p>}
+      <form className="space-y-4" onSubmit={submit}>
+        <input className="w-full rounded border p-3" placeholder="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
+        <input className="w-full rounded border p-3" placeholder="Password" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        <button className="w-full rounded bg-slate-900 p-3 font-semibold text-white" disabled={loading}>
+          {loading ? 'Signing in...' : 'Login'}
+        </button>
+      </form>
+      <p className="mt-4 text-sm">
+        No account? <Link className="font-semibold text-blue-700" to="/register">Register</Link>
+      </p>
+    </div>
+  );
+}
