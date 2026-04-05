@@ -1,14 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { endpoints, readJson } from '../utils/api';
 import { saveToken, saveUser } from '../utils/auth';
 
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
+  const message = location.state?.message;
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (message) {
+      toast.success(message);
+    }
+  }, [message]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -24,9 +32,12 @@ export default function Login() {
       const data = await readJson(response);
       saveToken(data.token);
       saveUser(data.user);
+      toast.success('Signed in successfully');
       navigate('/dashboard');
     } catch (err) {
-      setError(err.message || 'Login failed');
+      const message = err.message || 'Login failed';
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -46,6 +57,9 @@ export default function Login() {
       </form>
       <p className="mt-4 text-sm">
         No account? <Link className="font-semibold text-blue-700" to="/register">Register</Link>
+      </p>
+      <p className="mt-2 text-sm">
+        <Link className="font-semibold text-amber-700" to="/forgot-password">Forgot password?</Link>
       </p>
     </div>
   );

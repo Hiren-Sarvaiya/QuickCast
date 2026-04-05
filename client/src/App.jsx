@@ -2,10 +2,13 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import PrivateRoute from "./components/PrivateRoute";
 import CreatePoll from "./pages/CreatePoll";
 import Dashboard from "./pages/Dashboard";
+import ForgotPassword from "./pages/ForgotPassword";
 import JoinPoll from "./pages/JoinPoll";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Results from "./pages/Results";
+import ResetPassword from "./pages/ResetPassword";
+import VerifyAccount from "./pages/VerifyAccount";
 import Vote from "./pages/Vote";
 import { isLoggedIn } from "./utils/auth";
 
@@ -19,6 +22,9 @@ export default function App() {
       <Route path='/' element={<HomeRedirect />} />
       <Route path='/login' element={<Login />} />
       <Route path='/register' element={<Register />} />
+      <Route path='/verify-account' element={<VerifyAccount />} />
+      <Route path='/forgot-password' element={<ForgotPassword />} />
+      <Route path='/reset-password' element={<ResetPassword />} />
       <Route
         path='/dashboard'
         element={

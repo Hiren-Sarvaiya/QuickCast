@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import Navbar from '../components/Navbar';
 import { authHeaders, endpoints, readJson } from '../utils/api';
 
@@ -14,6 +15,7 @@ export default function CreatePoll() {
   const [createdCode, setCreatedCode] = useState('');
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const changeOption = (index, value) => {
     setOptions((prev) => prev.map((opt, i) => (i === index ? value : opt)));
@@ -29,6 +31,7 @@ export default function CreatePoll() {
     if (trimmed.some((opt) => !optionRegex.test(opt))) return setError('Each option must be 1-100 chars');
     if (new Set(trimmed.map((opt) => opt.toLowerCase())).size !== trimmed.length) return setError('Duplicate options are not allowed');
 
+    setLoading(true);
     try {
       const response = await fetch(`${endpoints.API_BASE}/api/polls`, {
         method: 'POST',
@@ -37,9 +40,13 @@ export default function CreatePoll() {
       });
       const poll = await readJson(response);
       setCreatedCode(poll.joinCode);
+      toast.success(`Poll created. Join code: ${poll.joinCode}`);
       setTimeout(() => navigate('/dashboard'), 1400);
     } catch (err) {
       setError(err.message || 'Failed to create poll');
+      toast.error(err.message || 'Failed to create poll');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -48,9 +55,11 @@ export default function CreatePoll() {
     try {
       await navigator.clipboard.writeText(createdCode);
       setCopied(true);
+      toast.success('Join code copied');
       setTimeout(() => setCopied(false), 1200);
     } catch (err) {
       setError('Failed to copy join code');
+      toast.error('Failed to copy join code');
     }
   };
 
@@ -82,7 +91,9 @@ export default function CreatePoll() {
               </button>
             </div>
           )}
-          <button className="w-full rounded bg-slate-900 p-3 font-semibold text-white" type="submit">Create Poll</button>
+          <button className="w-full rounded bg-slate-900 p-3 font-semibold text-white disabled:opacity-60" type="submit" disabled={loading}>
+            {loading ? 'Creating...' : 'Create Poll'}
+          </button>
         </form>
       </div>
     </div>

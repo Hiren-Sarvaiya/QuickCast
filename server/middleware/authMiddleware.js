@@ -13,6 +13,8 @@ function protect(req, res, next) {
     req.user = decoded;
     return next();
   } catch (err) {
+    console.error('[authMiddleware] token verification failed');
+    console.error(err);
     return res.status(401).json({ error: 'Invalid or expired token' });
   }
 }

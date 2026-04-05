@@ -1,12 +1,20 @@
 const express = require("express");
+const crypto = require("crypto");
 const Poll = require("../models/Poll");
+const User = require("../models/User");
 const protect = require("../middleware/authMiddleware");
+const { sendOtpEmail } = require("../utils/otpEmail");
 
 const router = express.Router();
 
 const questionRegex = /^.{10,300}$/;
 const optionRegex = /^.{1,100}$/;
 const joinCodeRegex = /^[A-Z0-9]{6}$/;
+
+function logRouteError(routeName, err) {
+  console.error(`[polls] ${routeName} failed`);
+  console.error(err);
+}
 
 function generateJoinCode() {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -29,6 +37,14 @@ async function generateUniqueJoinCode() {
 
 function isCreator(poll, userId) {
   return poll.creator.toString() === userId;
+}
+
+function generateOtp() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+function hashOtp(otp) {
+  return crypto.createHash("sha256").update(otp).digest("hex");
 }
 
 function buildResultPayload(poll) {
@@ -113,6 +129,7 @@ router.post("/", async (req, res) => {
 
     return res.json(poll);
   } catch (err) {
+    logRouteError("POST /", err);
     return res.status(500).json({ error: "Server error" });
   }
 });
@@ -133,6 +150,7 @@ router.get("/my", async (req, res) => {
     }));
     return res.json(payload);
   } catch (err) {
+    logRouteError("GET /my", err);
     return res.status(500).json({ error: "Server error" });
   }
 });
@@ -167,13 +185,14 @@ router.get("/join/:code", async (req, res) => {
       resultsVisible,
     });
   } catch (err) {
+    logRouteError("GET /join/:code", err);
     return res.status(500).json({ error: "Server error" });
   }
 });
 
 router.post("/:id/vote", async (req, res) => {
   try {
-    const { optionIndex, anonymous } = req.body;
+    const { optionIndex, anonymous, otp } = req.body;
     const poll = await Poll.findById(req.params.id);
 
     if (!poll) {
@@ -192,6 +211,10 @@ router.post("/:id/vote", async (req, res) => {
       return res.status(400).json({ error: "anonymous must be boolean" });
     }
 
+    if (!/^\d{6}$/.test(otp || "")) {
+      return res.status(400).json({ error: "Valid vote OTP is required" });
+    }
+
     const alreadyVoted = poll.votes.some(
       (vote) => vote.voter.toString() === req.user.id,
     );
@@ -201,6 +224,26 @@ router.post("/:id/vote", async (req, res) => {
         .json({ error: "You have already voted on this poll" });
     }
 
+    const user = await User.findById(req.user.id).select(
+      "voteOtpHash voteOtpExpires voteOtpPollId",
+    );
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    const providedOtpHash = hashOtp(otp);
+    const otpValid =
+      user.voteOtpHash === providedOtpHash &&
+      user.voteOtpExpires &&
+      user.voteOtpExpires > new Date() &&
+      user.voteOtpPollId &&
+      user.voteOtpPollId.toString() === poll._id.toString();
+
+    if (!otpValid) {
+      return res.status(400).json({ error: "Vote OTP is invalid or expired" });
+    }
+
     poll.votes.push({
       voter: req.user.id,
       optionIndex,
@@ -208,12 +251,72 @@ router.post("/:id/vote", async (req, res) => {
       votedAt: new Date(),
     });
 
-    await poll.save();
+    user.voteOtpHash = undefined;
+    user.voteOtpExpires = undefined;
+    user.voteOtpPollId = undefined;
+
+    await Promise.all([poll.save(), user.save()]);
     return res.json({
       message: "Vote cast successfully",
       resultsRevealed: poll.resultsRevealed,
     });
   } catch (err) {
+    logRouteError("POST /:id/vote", err);
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+router.post("/:id/vote/request-otp", async (req, res) => {
+  try {
+    const poll = await Poll.findById(req.params.id);
+
+    if (!poll) {
+      return res.status(404).json({ error: "Poll not found" });
+    }
+
+    const alreadyVoted = poll.votes.some(
+      (vote) => vote.voter.toString() === req.user.id,
+    );
+    if (alreadyVoted) {
+      return res
+        .status(400)
+        .json({ error: "You have already voted on this poll" });
+    }
+
+    const user = await User.findById(req.user.id).select("email isEmailVerified");
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    if (user.isEmailVerified === false) {
+      return res
+        .status(403)
+        .json({ error: "Please verify your account email before voting" });
+    }
+
+    const otp = generateOtp();
+    user.voteOtpHash = hashOtp(otp);
+    user.voteOtpExpires = new Date(Date.now() + 10 * 60 * 1000);
+    user.voteOtpPollId = poll._id;
+
+    try {
+      await sendOtpEmail({
+        to: user.email,
+        subject: "QuickCast vote OTP",
+        otp,
+        purpose: "casting your vote",
+        expiresMinutes: 10,
+      });
+    } catch (mailErr) {
+      logRouteError("POST /:id/vote/request-otp (sendOtpEmail)", mailErr);
+      return res.status(500).json({ error: "Failed to send vote OTP email" });
+    }
+
+    await user.save();
+
+    return res.json({ message: "Vote OTP sent to your email" });
+  } catch (err) {
+    logRouteError("POST /:id/vote/request-otp", err);
     return res.status(500).json({ error: "Server error" });
   }
 });
@@ -256,6 +359,7 @@ router.get("/:id/results", async (req, res) => {
 
     return res.json(payload);
   } catch (err) {
+    logRouteError("GET /:id/results", err);
     return res.status(500).json({ error: "Server error" });
   }
 });
@@ -277,6 +381,7 @@ router.patch("/:id/reveal", async (req, res) => {
 
     return res.json({ message: "Results revealed" });
   } catch (err) {
+    logRouteError("PATCH /:id/reveal", err);
     return res.status(500).json({ error: "Server error" });
   }
 });
@@ -296,6 +401,7 @@ router.delete("/:id", async (req, res) => {
     await Poll.findByIdAndDelete(req.params.id);
     return res.json({ message: "Poll deleted" });
   } catch (err) {
+    logRouteError("DELETE /:id", err);
     return res.status(500).json({ error: "Server error" });
   }
 });

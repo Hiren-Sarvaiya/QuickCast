@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
 import Navbar from "../components/Navbar";
 import { authHeaders, endpoints, readJson } from "../utils/api";
 
@@ -18,6 +19,7 @@ export default function Results() {
       setData(resultData);
     } catch (err) {
       setError(err.message || "Failed to load results");
+      toast.error(err.message || "Failed to load results");
     }
   };
 
@@ -34,9 +36,11 @@ export default function Results() {
         { method: "PATCH", headers: authHeaders() },
       );
       await readJson(response);
+      toast.success("Results revealed");
       loadResults();
     } catch (err) {
       setError(err.message || "Reveal failed");
+      toast.error(err.message || "Reveal failed");
     }
   };
 
@@ -89,13 +93,13 @@ export default function Results() {
               Total votes: {data.totalVotes}
             </p>
             {data.isCreator && !data.resultsRevealed && (
-                <button
-                  className='mt-4 rounded bg-emerald-600 px-4 py-2 text-white'
-                  onClick={reveal}
-                >
-                  Reveal Results
-                </button>
-              )}
+              <button
+                className='mt-4 rounded bg-emerald-600 px-4 py-2 text-white'
+                onClick={reveal}
+              >
+                Reveal Results
+              </button>
+            )}
           </>
         )}
       </div>
