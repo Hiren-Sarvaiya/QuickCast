@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import PrivateRoute from "./components/PrivateRoute";
-import SiteFooter from "./components/SiteFooter";
-import SiteHeader from "./components/SiteHeader";
+import Footer from "./components/Footer";
+import Header from "./components/Header";
 import CreatePoll from "./pages/CreatePoll";
 import Dashboard from "./pages/Dashboard";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -17,7 +17,7 @@ import Vote from "./pages/Vote";
 export default function App() {
   return (
     <div className='app-shell min-h-screen'>
-      <SiteHeader />
+      <Header />
       <main className='flex-1'>
         <Routes>
           <Route path='/' element={<Home />} />
@@ -69,7 +69,7 @@ export default function App() {
           <Route path='*' element={<Navigate to='/' />} />
         </Routes>
       </main>
-      <SiteFooter />
+      <Footer />
     </div>
   );
 }
